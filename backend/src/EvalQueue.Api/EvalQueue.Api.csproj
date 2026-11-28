@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EvalQueue.Core\EvalQueue.Core.csproj" />
+    <ProjectReference Include="..\EvalQueue.Infrastructure\EvalQueue.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EvalQueue.IntegrationTests" />
+  </ItemGroup>
+</Project>

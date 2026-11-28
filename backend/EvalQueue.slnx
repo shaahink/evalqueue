@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/EvalQueue.Api/EvalQueue.Api.csproj" />
+    <Project Path="src/EvalQueue.Core/EvalQueue.Core.csproj" />
+    <Project Path="src/EvalQueue.Infrastructure/EvalQueue.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EvalQueue.IntegrationTests/EvalQueue.IntegrationTests.csproj" />
+    <Project Path="tests/EvalQueue.UnitTests/EvalQueue.UnitTests.csproj" />
+  </Folder>
+</Solution>

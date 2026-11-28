@@ -1,0 +1,165 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-4">
+  <div>
+    <div class="flex items-baseline justify-between">
+      <label for="prompt" class="text-sm font-medium">Prompt</label>
+      <span
+        class="text-xs tabular-nums"
+        [class.text-red-600]="promptLength() > maxPromptLength"
+        [class.text-slate-400]="promptLength() <= maxPromptLength"
+        >{{ promptLength().toLocaleString() }} / {{ maxPromptLength.toLocaleString() }}</span
+      >
+    </div>
+    <textarea
+      id="prompt"
+      formControlName="prompt"
+      rows="6"
+      class="field mt-1 font-mono"
+      [attr.aria-invalid]="!!fieldError('prompt')"
+      aria-describedby="prompt-error"
+    ></textarea>
+    @if (fieldError('prompt'); as message) {
+      <p id="prompt-error" class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div>
+      <label for="provider" class="text-sm font-medium">Provider</label>
+      <select id="provider" formControlName="provider" class="field mt-1">
+        @for (p of providers; track p) {
+          <option [value]="p">{{ providerLabels[p] }}</option>
+        }
+      </select>
+      @if (fieldError('provider'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+    <div>
+      <label for="model" class="text-sm font-medium">Model</label>
+      <select id="model" formControlName="model" class="field mt-1">
+        @for (m of models(); track m) {
+          <option [value]="m">{{ m }}</option>
+        }
+      </select>
+      @if (fieldError('model'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+    <div>
+      <label for="evaluatorMetric" class="text-sm font-medium">Evaluator</label>
+      <select id="evaluatorMetric" formControlName="evaluatorMetric" class="field mt-1">
+        @for (m of metrics; track m) {
+          <option [value]="m">{{ m }}</option>
+        }
+      </select>
+      @if (fieldError('evaluatorMetric'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+  </div>
+
+  <fieldset class="grid gap-4 sm:grid-cols-3">
+    <legend class="mb-1 text-sm font-medium">
+      Parameters <span class="font-normal text-slate-400">(optional)</span>
+    </legend>
+    <div>
+      <label for="temperature" class="text-xs text-slate-500">temperature (0–2)</label>
+      <input
+        id="temperature"
+        type="number"
+        formControlName="temperature"
+        step="0.1"
+        min="0"
+        max="2"
+        class="field"
+      />
+      @if (fieldError('temperature'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+    <div>
+      <label for="topP" class="text-xs text-slate-500">top_p (0–1)</label>
+      <input
+        id="topP"
+        type="number"
+        formControlName="topP"
+        step="0.05"
+        min="0"
+        max="1"
+        class="field"
+      />
+      @if (fieldError('topP'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+    <div>
+      <label for="maxTokens" class="text-xs text-slate-500">max_tokens</label>
+      <input
+        id="maxTokens"
+        type="number"
+        formControlName="maxTokens"
+        step="1"
+        min="1"
+        class="field"
+      />
+      @if (fieldError('maxTokens'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="mb-1 text-sm font-medium">
+      Simulate failures <span class="font-normal text-slate-400">(Development API only)</span>
+    </legend>
+    <div class="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+      <span>Fail the first</span>
+      <label for="failTimes" class="sr-only">Number of attempts to fail</label>
+      <input
+        id="failTimes"
+        type="number"
+        formControlName="failTimes"
+        step="1"
+        min="0"
+        max="10"
+        placeholder="0"
+        class="field w-20"
+      />
+      <span>attempts with a</span>
+      <label for="failureKind" class="sr-only">Failure kind</label>
+      <select id="failureKind" formControlName="failureKind" class="field w-auto">
+        @for (k of failureKinds; track k) {
+          <option [value]="k">{{ k }}</option>
+        }
+      </select>
+      <span>failure.</span>
+    </div>
+    @if (fieldError('failTimes'); as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </fieldset>
+
+  @if (error(); as e) {
+    <div
+      role="alert"
+      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+    >
+      <p>{{ e.message }}</p>
+      @if (e.details.length > 0) {
+        <ul class="mt-1 list-disc pl-5">
+          @for (d of e.details; track $index) {
+            <li>{{ d }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <button
+    type="submit"
+    [disabled]="submitting()"
+    class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    {{ submitting() ? 'Submitting…' : 'Submit job' }}
+  </button>
+</form>

@@ -1,0 +1,131 @@
+@if (error(); as e) {
+  <div
+    role="alert"
+    class="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+  >
+    @if (e.status === 404) {
+      This job no longer exists.
+    } @else if (e.status === 0) {
+      Cannot reach the API to load this job.
+      <button type="button" class="ml-1 underline" (click)="retry()">Retry</button>
+    } @else {
+      Could not load this job ({{ e.title }}).
+      <button type="button" class="ml-1 underline" (click)="retry()">Retry</button>
+    }
+  </div>
+}
+
+@if (details(); as d) {
+  <div class="space-y-4 text-sm">
+    @if (d.promptRiskSignals.length > 0) {
+      <div class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
+        <p class="font-medium">Possible prompt injection</p>
+        <ul class="mt-1 list-disc pl-5">
+          @for (s of d.promptRiskSignals; track s) {
+            <li>{{ riskLabel(s) }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <section>
+      <h4 class="detail-label">Prompt (as stored, after sanitisation)</h4>
+      <pre class="detail-pre">{{ d.prompt }}</pre>
+      @if (hasParameters()) {
+        <p class="mt-1 text-xs text-slate-500">
+          @for (p of d.parameters | keyvalue; track p.key; let last = $last) {
+            <code>{{ p.key }}={{ p.value | json }}</code
+            >{{ last ? '' : ', ' }}
+          }
+        </p>
+      }
+    </section>
+
+    @if (d.response; as r) {
+      <section>
+        <h4 class="detail-label">Response</h4>
+        <pre class="detail-pre">{{ r.text }}</pre>
+        <p class="mt-1 text-xs text-slate-500">
+          {{ r.promptTokens }} prompt + {{ r.completionTokens }} completion tokens ·
+          {{ r.latencyMs | number }} ms
+        </p>
+      </section>
+    }
+
+    @if (d.evaluation; as ev) {
+      <section>
+        <h4 class="detail-label">Evaluation</h4>
+        <p>
+          <span class="font-medium">{{ ev.metric }}</span>:
+          <span class="tabular-nums">{{ ev.score | number: '1.2-2' }}</span>
+          <span class="text-slate-400"> / 1</span>
+        </p>
+        <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-xs text-slate-600">
+          @for (item of ev.details | keyvalue; track item.key) {
+            <dt class="text-slate-400">{{ item.key }}</dt>
+            <dd>{{ isScalar(item.value) ? item.value : (item.value | json) }}</dd>
+          }
+        </dl>
+      </section>
+    }
+
+    @if (d.status === 'Failed' && d.lastError) {
+      <section>
+        <h4 class="detail-label">Error</h4>
+        <p class="text-red-700">{{ d.lastError }}</p>
+      </section>
+    }
+
+    <section>
+      <h4 class="detail-label">Attempts ({{ d.attemptCount }} of {{ d.maxAttempts }})</h4>
+      @if (d.attempts.length === 0) {
+        <p class="text-slate-500">Waiting for a worker.</p>
+      } @else {
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400">
+            <tr>
+              <th class="py-1 pr-3 font-normal">#</th>
+              <th class="py-1 pr-3 font-normal">Started</th>
+              <th class="py-1 pr-3 font-normal">Outcome</th>
+              <th class="py-1 font-normal">Details</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (a of d.attempts; track $index) {
+              <tr class="align-top">
+                <td class="py-1 pr-3 tabular-nums">{{ a.attemptNumber }}</td>
+                <td class="py-1 pr-3 tabular-nums whitespace-nowrap">
+                  {{ a.startedAt | date: 'HH:mm:ss' }}
+                </td>
+                <td class="py-1 pr-3 whitespace-nowrap">
+                  {{ outcomeLabel(a.outcome) }}
+                  @if (a.failureKind) {
+                    <span class="text-slate-400">({{ a.failureKind | lowercase }})</span>
+                  }
+                </td>
+                <td class="py-1 text-slate-600">
+                  {{ a.error }}
+                  @if (a.retryAt) {
+                    <span class="text-slate-400"
+                      >· retry at {{ a.retryAt | date: 'HH:mm:ss' }}</span
+                    >
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <p class="text-xs text-slate-400">
+      {{ d.provider }} / {{ d.model }} · created {{ d.createdAt | date: 'medium' }}
+      @if (d.completedAt) {
+        · finished {{ d.completedAt | date: 'mediumTime' }}
+      }
+      · <code [title]="d.id">{{ d.id }}</code>
+    </p>
+  </div>
+} @else if (loading()) {
+  <p class="text-sm text-slate-500">Loading…</p>
+}

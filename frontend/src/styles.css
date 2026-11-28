@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+@layer components {
+  .field {
+    @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs focus:border-slate-500 focus:ring-2 focus:ring-slate-200 focus:outline-none;
+  }
+  .field[aria-invalid='true'],
+  .field.ng-invalid.ng-touched {
+    @apply border-red-400 focus:ring-red-100;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-red-600;
+  }
+  .detail-label {
+    @apply mb-1 text-xs font-medium tracking-wide text-slate-500 uppercase;
+  }
+  .detail-pre {
+    @apply max-h-64 overflow-auto rounded-md border border-slate-200 bg-white px-3 py-2 font-mono text-xs whitespace-pre-wrap;
+  }
+}
